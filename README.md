@@ -1,5 +1,9 @@
 # Pixel Pomodoro Garden
 
+[![Deploy to GitHub Pages](https://github.com/idyogi/pixel-pomodoro-garden/actions/workflows/deploy.yml/badge.svg)](https://github.com/idyogi/pixel-pomodoro-garden/actions/workflows/deploy.yml)
+
+**Live demo:** https://idyogi.github.io/pixel-pomodoro-garden/
+
 A cozy **HTML5 Canvas + TypeScript** Pomodoro timer where focus sessions grow a pixel-art garden.
 
 Built for people who want a tiny productivity tool that feels like a game: complete focus sessions, earn seeds, plant tiles, and slowly build a garden. Everything is local-first via `localStorage`.
