@@ -18,6 +18,7 @@ Built for people who want a tiny productivity tool that feels like a game: compl
 - Auto-planting reward loop for quick visible progress
 - Local save with `localStorage`
 - Demo helper button: **Complete Session**
+- Procedural WAV sound effects with a saved Sound On/Off toggle
 - GitHub Pages deployment workflow included
 
 ## Quick Start
@@ -44,7 +45,9 @@ pixel-pomodoro-garden/
 ├── index.html
 ├── src/
 │   ├── main.ts
+│   ├── sound.ts
 │   └── style.css
+├── public/sounds/
 ├── screenshots/
 ├── .github/workflows/deploy.yml
 ├── README.md

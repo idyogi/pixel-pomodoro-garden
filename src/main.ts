@@ -1,4 +1,5 @@
 import './style.css';
+import { SoundPlayer } from './sound';
 
 type Mode = 'focus' | 'short' | 'long';
 type PlantType = 'sprout' | 'tulip' | 'sunflower' | 'mushroom' | 'tree';
@@ -39,6 +40,7 @@ const els = {
   startPauseBtn: $('startPauseBtn') as HTMLButtonElement,
   resetBtn: $('resetBtn') as HTMLButtonElement,
   completeBtn: $('completeBtn') as HTMLButtonElement,
+  soundToggleBtn: $('soundToggleBtn') as HTMLButtonElement,
   clearGardenBtn: $('clearGardenBtn') as HTMLButtonElement,
   focusInput: $('focusInput') as HTMLInputElement,
   shortInput: $('shortInput') as HTMLInputElement,
@@ -48,6 +50,7 @@ const els = {
 
 const timerCtx = mustContext(els.timerCanvas);
 const gardenCtx = mustContext(els.gardenCanvas);
+const sound = new SoundPlayer();
 
 const defaultData = (): SaveData => ({
   sessions: 0,
@@ -147,9 +150,11 @@ function completeCurrentSession(): void {
     autoPlantIfPossible();
     addLog(`Focus complete. +1 seed. Garden grew to level ${level()}.`);
     data.mode = data.sessions % 4 === 0 ? 'long' : 'short';
+    sound.play('complete');
   } else {
     addLog(`${modeName(data.mode)} complete. Ready for another focus block.`);
     data.mode = 'focus';
+    sound.play('break');
   }
   running = false;
   remaining = data.durations[data.mode];
@@ -170,9 +175,9 @@ function autoPlantIfPossible(): void {
   plantAt(emptyIndex, true);
 }
 
-function plantAt(index: number, silent = false): void {
+function plantAt(index: number, silent = false): boolean {
   const plot = data.plots[index];
-  if (!plot || plot.plant || data.seeds <= 0) return;
+  if (!plot || plot.plant || data.seeds <= 0) return false;
   const type = PLANT_TYPES[(data.sessions + index) % PLANT_TYPES.length];
   plot.plant = type;
   plot.stage = 0;
@@ -180,6 +185,7 @@ function plantAt(index: number, silent = false): void {
   if (!silent) addLog(`Planted a ${type} seed.`);
   saveData();
   renderAll();
+  return true;
 }
 
 function clearGarden(): void {
@@ -188,6 +194,12 @@ function clearGarden(): void {
   addLog('Garden cleared. +3 starter seeds returned.');
   saveData();
   renderAll();
+}
+
+function updateSoundToggle(): void {
+  const enabled = sound.isEnabled();
+  els.soundToggleBtn.textContent = enabled ? 'Sound: On' : 'Sound: Off';
+  els.soundToggleBtn.setAttribute('aria-pressed', String(enabled));
 }
 
 function drawTimer(): void {
@@ -361,6 +373,7 @@ function renderUi(): void {
   document.querySelectorAll<HTMLButtonElement>('.mode').forEach((button) => {
     button.classList.toggle('active', button.dataset.mode === data.mode);
   });
+  updateSoundToggle();
   els.logList.innerHTML = data.log.map((item) => `<li>${item}</li>`).join('');
 }
 
@@ -383,22 +396,37 @@ function tick(now: number): void {
 }
 
 els.startPauseBtn.addEventListener('click', () => {
+  sound.play('click');
   running = !running;
   renderAll();
 });
 els.resetBtn.addEventListener('click', () => {
+  sound.play('click');
   running = false;
   remaining = data.durations[data.mode];
   renderAll();
 });
 els.completeBtn.addEventListener('click', completeCurrentSession);
-els.clearGardenBtn.addEventListener('click', clearGarden);
-
-document.querySelectorAll<HTMLButtonElement>('.mode').forEach((button) => {
-  button.addEventListener('click', () => setMode(button.dataset.mode as Mode));
+els.soundToggleBtn.addEventListener('click', () => {
+  sound.toggle();
+  updateSoundToggle();
+});
+els.clearGardenBtn.addEventListener('click', () => {
+  sound.play('click');
+  clearGarden();
 });
 
-[els.focusInput, els.shortInput, els.longInput].forEach((input) => input.addEventListener('change', syncDurationsFromInputs));
+document.querySelectorAll<HTMLButtonElement>('.mode').forEach((button) => {
+  button.addEventListener('click', () => {
+    sound.play('click');
+    setMode(button.dataset.mode as Mode);
+  });
+});
+
+[els.focusInput, els.shortInput, els.longInput].forEach((input) => input.addEventListener('change', () => {
+  sound.play('click');
+  syncDurationsFromInputs();
+}));
 
 els.gardenCanvas.addEventListener('click', (event) => {
   const rect = els.gardenCanvas.getBoundingClientRect();
@@ -416,7 +444,7 @@ els.gardenCanvas.addEventListener('click', (event) => {
       const x = startX + col * (tileW + gap);
       const y = startY + row * (tileH + gap);
       if (px >= x && px <= x + tileW && py >= y && py <= y + tileH) {
-        plantAt(row * COLS + col);
+        if (plantAt(row * COLS + col)) sound.play('plant');
         return;
       }
     }
