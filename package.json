@@ -1,0 +1,19 @@
+{
+  "name": "pixel-pomodoro-garden",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A cozy HTML5 Canvas Pomodoro timer where focus sessions grow a pixel-art garden.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "keywords": ["pomodoro", "html5", "canvas", "pixel-art", "productivity", "typescript", "open-source"],
+  "author": "IDYOGI",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4"
+  }
+}
